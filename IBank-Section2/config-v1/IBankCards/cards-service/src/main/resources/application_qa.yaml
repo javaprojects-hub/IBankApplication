@@ -1,0 +1,18 @@
+spring:
+  config:
+    activate:
+      on-profile: "qa"
+
+accounts:
+  version: "3.0.0"
+  message: "welcome to the accounts related qa-envi"
+  contactDetails:
+    name: "Pavani- Developer"
+    email: "pavani21@gmail.com"
+    onCallSupport:
+      - "(412) 419-3491"
+      - "(915) 382-1932"
+
+build:
+  version: "3.0.0"
+

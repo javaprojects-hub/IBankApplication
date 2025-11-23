@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: cards-service
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    database-platform: org.hibernate.dialect.H2Dialect
+
+  config:
+    import:
+      - "application_prod.yaml"
+      - "application_qa.yaml"
+  profiles:
+    active:
+      - "prod"
+      - "qa"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+server:
+  port: 8082
+
+cards:
+  build:
+    version: "3.0"
+  message: "welcome to the cards related local api's"
+  contactDetails:
+    name: "Ravi- Developer"
+    email: "Ravi21@gmail.com"
+    onCallSupport:
+      - "(412) 419-3491"
+      - "(915) 382-1932"
+
+
+

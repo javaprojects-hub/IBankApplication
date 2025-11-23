@@ -1,0 +1,108 @@
+version: "3.9"
+
+services:
+
+  ######################################################
+  # Eureka Server
+  ######################################################
+  eureka-server:
+    build: ./eureka-server
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - ibank-net
+
+  ######################################################
+  # Config Server
+  ######################################################
+  config-server:
+    build: ./config-server
+    container_name: config-server
+    environment:
+      - SPRING_PROFILES_ACTIVE=git
+      - SERVER_PORT=8888
+    ports:
+      - "8888:8888"
+    depends_on:
+      - eureka-server
+    networks:
+      - ibank-net
+    volumes:
+      - ./config-server/config-repo:/config-repo
+
+  ######################################################
+  # Accounts Service
+  ######################################################
+  accounts-service:
+    build: ./accounts-service
+    container_name: accounts-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    depends_on:
+      - eureka-server
+      - config-server
+    ports:
+      - "8080:8080"
+    networks:
+      - ibank-net
+
+  ######################################################
+  # Loans Service
+  ######################################################
+  loans-service:
+    build: ./loans-service
+    container_name: loans-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    depends_on:
+      - eureka-server
+      - config-server
+    ports:
+      - "8081:8081"
+    networks:
+      - ibank-net
+
+  ######################################################
+  # Cards Service
+  ######################################################
+  cards-service:
+    build: ./cards-service
+    container_name: cards-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    depends_on:
+      - eureka-server
+      - config-server
+    ports:
+      - "8082:8082"
+    networks:
+      - ibank-net
+
+  ######################################################
+  # API Gateway
+  ######################################################
+  gateway:
+    build: ./gateway
+    container_name: gateway
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_CONFIG_IMPORT=optional:configserver:http://config-server:8888
+    depends_on:
+      - eureka-server
+      - config-server
+    ports:
+      - "9090:9090"
+    networks:
+      - ibank-net
+
+networks:
+  ibank-net:
+    driver: bridge

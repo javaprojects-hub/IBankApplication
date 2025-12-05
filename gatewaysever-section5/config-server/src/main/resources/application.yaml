@@ -1,0 +1,29 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+
+  profiles:
+    active: git
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/javaprojects-hub/config-server.git
+#          file:///D:/IBank-Section2/config-server-v2/config-server/src/main/resources/config
+          #https://github.com/javaprojects-hub/config-server.git
+          default-label: main
+          timeout: 5000
+          clone-on-start: true
+          force-pull: true
+        accept:
+          empty: true
+encrypt:
+  key: "mySecretKey"
+  enabled: true
+
+
+#          uri: file:///D:/IBank-Section2/config-server-v2/config-server/src/main/resources/config
+
